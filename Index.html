@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Ajedrez para Niños - Chile ❤️ Venezuela</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Comic+Neue:wght@700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        .container {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        h1 {
+            font-family: 'Comic Neue', cursive;
+            text-align: center;
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0px #f093fb;
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #764ba2;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        
+        .setup-panel {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 4px solid #fdcb6e;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2d3436;
+            font-size: 1.1em;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 3px solid #fdcb6e;
+            border-radius: 15px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1em;
+            background: white;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 15px 25px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-create {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+        
+        .btn-join {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #ff7675 0%, #fd79a8 100%);
+            color: white;
+        }
+        
+        .btn-solo {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .game-info {
+            background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 100%);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            font-weight: 600;
+            border: 4px solid #6c5ce7;
+        }
+        
+        .game-code {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 1.5em;
+            letter-spacing: 3px;
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        .chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 0;
+            max-width: 600px;
+            margin: 0 auto;
+            border: 8px solid #2d3436;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .square {
+            aspect-ratio: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .square.light {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+        
+        .square.dark {
+            background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 100%);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .square:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+        
+        .square.selected {
+            background: linear-gradient(135deg, #55efc4 0%, #00b894 100%);
+            box-shadow: inset 0 0 0 4px #00b894;
+            animation: pulse 0.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: inset 0 0 0 4px #00b894; }
+            50% { box-shadow: inset 0 0 0 8px #00b894; }
+        }
+        
+        .square.valid-move {
+            background: linear-gradient(135deg, #55efc4 0%, #00cec9 100%);
+        }
+        
+        .square.valid-move::after {
+            content: '●';
+            position: absolute;
+            font-size: 0.5em;
+            color: rgba(0, 0, 0, 0.3);
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .piece {
+            transition: transform 0.3s;
+            font-size: 1em;
+            display: inline-block;
+        }
+        
+        .piece.white {
+            color: #ffffff;
+            text-shadow: 
+                -3px -3px 0 #1a1a1a,
+                3px -3px 0 #1a1a1a,
+                -3px 3px 0 #1a1a1a,
+                3px 3px 0 #1a1a1a,
+                -3px 0 0 #1a1a1a,
+                3px 0 0 #1a1a1a,
+                0 -3px 0 #1a1a1a,
+                0 3px 0 #1a1a1a,
+                0 0 15px rgba(255, 215, 0, 0.9),
+                0 0 25px rgba(255, 215, 0, 0.6),
+                4px 4px 8px rgba(0, 0, 0, 0.8);
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5));
+        }
+        
+        .piece.black {
+            color: #1a1a1a;
+            text-shadow: 
+                -2px -2px 0 #ffffff,
+                2px -2px 0 #ffffff,
+                -2px 2px 0 #ffffff,
+                2px 2px 0 #ffffff,
+                -2px 0 0 #ffffff,
+                2px 0 0 #ffffff,
+                0 -2px 0 #ffffff,
+                0 2px 0 #ffffff,
+                0 0 15px rgba(138, 43, 226, 0.8),
+                0 0 25px rgba(138, 43, 226, 0.5),
+                3px 3px 6px rgba(0, 0, 0, 0.6);
+            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+        }
+        
+        .piece-tooltip {
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #2d3436 0%, #636e72 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-size: 0.4em;
+            font-weight: 600;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border: 2px solid #ffffff;
+        }
+        
+        .piece-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 8px solid transparent;
+            border-top-color: #2d3436;
+        }
+        
+        .square:hover .piece-tooltip {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-5px);
+        }
+        
+        .square:hover .piece {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .turn-indicator {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.5em;
+            font-weight: 600;
+            padding: 15px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border: 4px solid #fdcb6e;
+        }
+        
+        .status-message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2d3436;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #667eea;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            border-radius: 15px;
+            border: 3px solid #fdcb6e;
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        .game-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .game-notification {
+            background: linear-gradient(135deg, #ff7675 0%, #fd79a8 100%);
+            color: white;
+            padding: 40px 60px;
+            border-radius: 30px;
+            font-size: 3em;
+            font-weight: 700;
+            font-family: 'Comic Neue', cursive;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.5s ease-out;
+            border: 6px solid white;
+        }
+        
+        .game-notification.check {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+        }
+        
+        .game-notification.checkmate {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            font-size: 2.5em;
+            padding: 50px 70px;
+            animation: celebration 1s ease-out;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .game-notification button {
+            font-size: 0.5em;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            color: #2d3436;
+            border: 3px solid white;
+            border-radius: 15px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .game-notification button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        @keyframes celebration {
+            0% {
+                transform: scale(0.3) rotate(-10deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2) rotate(5deg);
+            }
+            70% {
+                transform: scale(0.95) rotate(-3deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .room-list {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .room-item {
+            background: linear-gradient(135deg, #74b9ff 0%, #a29bfe 100%);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+        
+        .room-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            border-color: #6c5ce7;
+        }
+        
+        .room-info {
+            flex: 1;
+        }
+        
+        .room-code {
+            font-weight: 700;
+            font-size: 1.2em;
+            color: #2d3436;
+            margin-bottom: 5px;
+        }
+        
+        .room-player {
+            font-size: 0.9em;
+            color: #636e72;
+        }
+        
+        .room-join-btn {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .room-join-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .no-rooms {
+            text-align: center;
+            color: #636e72;
+            padding: 30px;
+            font-size: 1.1em;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .square {
+                font-size: 2em;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <h1>♟️ Ajedrez Mágico ♟️</h1>
+        <p class="subtitle">¡Juega con tu familia y amigos Online! 🎮✨</p>
+        
+        <div id="setupPanel" class="setup-panel">
+            <div class="input-group">
+                <label>👤 Tu nombre:</label>
+                <input type="text" id="playerName" placeholder="Escribe tu nombre">
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-create" onclick="createGame()">🎮 Crear Nueva Partida</button>
+                <button class="btn-join" onclick="showJoinInput()">🚀 Unirse a Partida</button>
+                <button class="btn-solo" onclick="startSoloGame()">🤖 Jugar Solo (Práctica)</button>
+            </div>
+            
+            <div id="joinInput" class="input-group hidden" style="margin-top: 15px;">
+                <label>🎮 Salas Disponibles:</label>
+                <div id="roomList" class="room-list">
+                    <div class="no-rooms">Buscando salas disponibles...</div>
+                </div>
+                <button class="refresh-btn" onclick="loadAvailableRooms()">🔄 Actualizar Salas</button>
+                
+                <div style="margin-top: 20px;">
+                    <label>O ingresa un código manualmente:</label>
+                    <input type="text" id="gameCode" placeholder="Ingresa el código">
+                    <button class="btn-join" onclick="joinGame()" style="margin-top: 10px; width: 100%;">Unirse</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="gameInfo" class="game-info hidden">
+            <div id="gameStatus"></div>
+            <div id="gameCodeDisplay" class="game-code hidden"></div>
+        </div>
+        
+        <div id="chessboard" class="chessboard hidden"></div>
+        
+        <div id="turnIndicator" class="turn-indicator hidden"></div>
+        <div id="statusMessage" class="status-message hidden"></div>
+        
+        <div id="gameControls" class="button-group hidden" style="margin-top: 20px;">
+            <button class="btn-reset" onclick="resetGame()">🔄 Nueva Partida</button>
+        </div>
+        
+        <div class="footer">
+            Diseñado para Alexis por su papá para que juegue! ❤️
+        </div>
+    </div>
+    
+    <script>
+        // Crear estrellas de fondo
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 50; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 1 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 3 + 's';
+            starsContainer.appendChild(star);
+        }
+        
+        // Piezas de ajedrez con emojis
+        const pieces = {
+            white: {
+                king: '♔',
+                queen: '♕',
+                rook: '♖',
+                bishop: '♗',
+                knight: '♘',
+                pawn: '♙'
+            },
+            black: {
+                king: '♚',
+                queen: '♛',
+                rook: '♜',
+                bishop: '♝',
+                knight: '♞',
+                pawn: '♟'
+            }
+        };
+        
+        let gameState = {
+            board: [],
+            currentTurn: 'white',
+            selectedSquare: null,
+            gameCode: null,
+            playerColor: null,
+            playerName: null,
+            opponentName: null,
+            gameActive: false,
+            soloMode: false,
+            isShowingNotification: false,
+            isCheckmate: false
+        };
+        
+        const POLL_INTERVAL = 2000;
+        let pollTimer = null;
+        
+        function getPieceName(piece) {
+            const whitePieces = pieces.white;
+            const blackPieces = pieces.black;
+            
+            const pieceNames = {
+                [whitePieces.king]: 'Rey Blanco',
+                [whitePieces.queen]: 'Reina Blanca',
+                [whitePieces.rook]: 'Torre Blanca',
+                [whitePieces.bishop]: 'Alfil Blanco',
+                [whitePieces.knight]: 'Caballo Blanco',
+                [whitePieces.pawn]: 'Peón Blanco',
+                [blackPieces.king]: 'Rey Negro',
+                [blackPieces.queen]: 'Reina Negra',
+                [blackPieces.rook]: 'Torre Negra',
+                [blackPieces.bishop]: 'Alfil Negro',
+                [blackPieces.knight]: 'Caballo Negro',
+                [blackPieces.pawn]: 'Peón Negro'
+            };
+            
+            return pieceNames[piece] || '';
+        }
+        
+        function initializeBoard() {
+            const board = [
+                ['♜', '♞', '♝', '♛', '♚', '♝', '♞', '♜'],
+                ['♟', '♟', '♟', '♟', '♟', '♟', '♟', '♟'],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['♙', '♙', '♙', '♙', '♙', '♙', '♙', '♙'],
+                ['♖', '♘', '♗', '♕', '♔', '♗', '♘', '♖']
+            ];
+            return board;
+        }
+        
+        function renderBoard() {
+            const chessboard = document.getElementById('chessboard');
+            chessboard.innerHTML = '';
+            
+            // Determinar si necesitamos rotar el tablero (para jugador negro)
+            const shouldRotate = gameState.playerColor === 'black';
+            
+            for (let i = 0; i < 8; i++) {
+                for (let j = 0; j < 8; j++) {
+                    // Si el jugador es negro, invertir la vista del tablero
+                    const row = shouldRotate ? 7 - i : i;
+                    const col = shouldRotate ? 7 - j : j;
+                    
+                    const square = document.createElement('div');
+                    square.className = 'square ' + ((row + col) % 2 === 0 ? 'light' : 'dark');
+                    square.dataset.row = row;
+                    square.dataset.col = col;
+                    
+                    const piece = gameState.board[row][col];
+                    if (piece) {
+                        const pieceContainer = document.createElement('div');
+                        pieceContainer.style.position = 'relative';
+                        pieceContainer.style.display = 'inline-block';
+                        
+                        const pieceSpan = document.createElement('span');
+                        pieceSpan.className = 'piece';
+                        
+                        // Determinar si es pieza blanca o negra
+                        const whitePieces = Object.values(pieces.white);
+                        const blackPieces = Object.values(pieces.black);
+                        
+                        if (whitePieces.includes(piece)) {
+                            pieceSpan.classList.add('white');
+                        } else if (blackPieces.includes(piece)) {
+                            pieceSpan.classList.add('black');
+                        }
+                        
+                        pieceSpan.textContent = piece;
+                        
+                        // Agregar tooltip con el nombre de la pieza
+                        const tooltip = document.createElement('div');
+                        tooltip.className = 'piece-tooltip';
+                        tooltip.textContent = getPieceName(piece);
+                        
+                        pieceContainer.appendChild(pieceSpan);
+                        pieceContainer.appendChild(tooltip);
+                        square.appendChild(pieceContainer);
+                    }
+                    
+                    square.addEventListener('click', () => handleSquareClick(row, col));
+                    chessboard.appendChild(square);
+                }
+            }
+            
+            updateTurnIndicator();
+        }
+        
+        function handleSquareClick(row, col) {
+            if (!gameState.gameActive) return;
+            if (gameState.isShowingNotification) return;
+            if (gameState.isCheckmate) return;
+            
+            // En modo solo, solo permitir jugar si es turno de blancas
+            if (gameState.soloMode && gameState.currentTurn === 'black') {
+                showStatus('¡Espera a que la computadora juegue! 🤖');
+                return;
+            }
+            
+            // En modo multijugador, verificar turno
+            if (!gameState.soloMode) {
+                const myTurn = (gameState.currentTurn === 'white' && gameState.playerColor === 'white') ||
+                              (gameState.currentTurn === 'black' && gameState.playerColor === 'black');
+                
+                if (!myTurn) {
+                    showStatus('¡Espera tu turno! 😊');
+                    return;
+                }
+            }
+            
+            const clickedPiece = gameState.board[row][col];
+            
+            if (gameState.selectedSquare) {
+                const [selectedRow, selectedCol] = gameState.selectedSquare;
+                const selectedPiece = gameState.board[selectedRow][selectedCol];
+                
+                // Si haces clic en la misma casilla, deselecciona
+                if (row === selectedRow && col === selectedCol) {
+                    gameState.selectedSquare = null;
+                    renderBoard();
+                    return;
+                }
+                
+                // Intentar hacer el movimiento
+                if (isValidMove(selectedRow, selectedCol, row, col)) {
+                    makeMove(selectedRow, selectedCol, row, col);
+                    gameState.selectedSquare = null;
+                } else if (clickedPiece && isPieceOwnedByPlayer(clickedPiece)) {
+                    // Si haces clic en otra de tus piezas, selecciónala
+                    gameState.selectedSquare = [row, col];
+                } else {
+                    // Movimiento inválido
+                    showStatus('¡Movimiento inválido! Esta pieza no puede moverse ahí 🚫');
+                    gameState.selectedSquare = null;
+                }
+                
+                renderBoard();
+            } else {
+                // Seleccionar una pieza
+                if (clickedPiece && isPieceOwnedByPlayer(clickedPiece)) {
+                    gameState.selectedSquare = [row, col];
+                    renderBoard();
+                    highlightValidMoves(row, col);
+                }
+            }
+        }
+        
+        function isPieceOwnedByPlayer(piece) {
+            const whitePieces = Object.values(pieces.white);
+            const blackPieces = Object.values(pieces.black);
+            
+            // En modo solo, el jugador siempre juega con blancas
+            if (gameState.soloMode) {
+                return whitePieces.includes(piece);
+            }
+            
+            if (gameState.playerColor === 'white') {
+                return whitePieces.includes(piece);
+            } else {
+                return blackPieces.includes(piece);
+            }
+        }
+        
+        function getPieceColor(piece) {
+            if (!piece) return null;
+            const whitePieces = Object.values(pieces.white);
+            const blackPieces = Object.values(pieces.black);
+            
+            if (whitePieces.includes(piece)) return 'white';
+            if (blackPieces.includes(piece)) return 'black';
+            return null;
+        }
+        
+        function arePiecesSameColor(piece1, piece2) {
+            if (!piece1 || !piece2) return false;
+            const color1 = getPieceColor(piece1);
+            const color2 = getPieceColor(piece2);
+            return color1 === color2;
+        }
+        
+        function isValidMove(fromRow, fromCol, toRow, toCol) {
+            if (toRow < 0 || toRow > 7 || toCol < 0 || toCol > 7) return false;
+            
+            const piece = gameState.board[fromRow][fromCol];
+            const targetPiece = gameState.board[toRow][toCol];
+            
+            if (!piece) return false;
+            
+            // No puedes capturar tus propias piezas
+            if (targetPiece && arePiecesSameColor(piece, targetPiece)) return false;
+            
+            // NUNCA se puede capturar un rey (el juego debe terminar antes en jaque mate)
+            if (targetPiece === pieces.white.king || targetPiece === pieces.black.king) {
+                return false;
+            }
+            
+            const rowDiff = toRow - fromRow;
+            const colDiff = toCol - fromCol;
+            const absRowDiff = Math.abs(rowDiff);
+            const absColDiff = Math.abs(colDiff);
+            
+            // Determinar el tipo de pieza
+            const whitePieces = pieces.white;
+            const blackPieces = pieces.black;
+            
+            // PEÓN
+            if (piece === whitePieces.pawn || piece === blackPieces.pawn) {
+                const direction = piece === whitePieces.pawn ? -1 : 1; // blancas suben, negras bajan
+                const startRow = piece === whitePieces.pawn ? 6 : 1;
+                
+                // Movimiento hacia adelante (1 casilla)
+                if (colDiff === 0 && rowDiff === direction && !targetPiece) {
+                    return true;
+                }
+                
+                // Movimiento inicial (2 casillas)
+                if (colDiff === 0 && rowDiff === 2 * direction && fromRow === startRow && 
+                    !targetPiece && !gameState.board[fromRow + direction][fromCol]) {
+                    return true;
+                }
+                
+                // Captura diagonal
+                if (absColDiff === 1 && rowDiff === direction && targetPiece) {
+                    return true;
+                }
+                
+                return false;
+            }
+            
+            // TORRE
+            if (piece === whitePieces.rook || piece === blackPieces.rook) {
+                // Movimiento horizontal o vertical
+                if (rowDiff === 0 || colDiff === 0) {
+                    return isPathClear(fromRow, fromCol, toRow, toCol);
+                }
+                return false;
+            }
+            
+            // CABALLO
+            if (piece === whitePieces.knight || piece === blackPieces.knight) {
+                // Movimiento en L: 2+1 o 1+2
+                if ((absRowDiff === 2 && absColDiff === 1) || (absRowDiff === 1 && absColDiff === 2)) {
+                    return true;
+                }
+                return false;
+            }
+            
+            // ALFIL
+            if (piece === whitePieces.bishop || piece === blackPieces.bishop) {
+                // Movimiento diagonal
+                if (absRowDiff === absColDiff && absRowDiff > 0) {
+                    return isPathClear(fromRow, fromCol, toRow, toCol);
+                }
+                return false;
+            }
+            
+            // REINA
+            if (piece === whitePieces.queen || piece === blackPieces.queen) {
+                // Movimiento horizontal, vertical o diagonal
+                if ((rowDiff === 0 || colDiff === 0 || absRowDiff === absColDiff) && (absRowDiff > 0 || absColDiff > 0)) {
+                    return isPathClear(fromRow, fromCol, toRow, toCol);
+                }
+                return false;
+            }
+            
+            // REY
+            if (piece === whitePieces.king || piece === blackPieces.king) {
+                // Movimiento de 1 casilla en cualquier dirección
+                if (absRowDiff <= 1 && absColDiff <= 1 && (absRowDiff > 0 || absColDiff > 0)) {
+                    return true;
+                }
+                return false;
+            }
+            
+            return false;
+        }
+        
+        function isPathClear(fromRow, fromCol, toRow, toCol) {
+            const rowStep = toRow > fromRow ? 1 : toRow < fromRow ? -1 : 0;
+            const colStep = toCol > fromCol ? 1 : toCol < fromCol ? -1 : 0;
+            
+            let currentRow = fromRow + rowStep;
+            let currentCol = fromCol + colStep;
+            
+            while (currentRow !== toRow || currentCol !== toCol) {
+                if (gameState.board[currentRow][currentCol] !== '') {
+                    return false;
+                }
+                currentRow += rowStep;
+                currentCol += colStep;
+            }
+            
+            return true;
+        }
+        
+        function getValidMovesForPiece(row, col) {
+            const validMoves = [];
+            const piece = gameState.board[row][col];
+            if (!piece) return validMoves;
+            
+            const pieceColor = getPieceColor(piece);
+            
+            for (let toRow = 0; toRow < 8; toRow++) {
+                for (let toCol = 0; toCol < 8; toCol++) {
+                    if (isValidMove(row, col, toRow, toCol)) {
+                        // Simular el movimiento
+                        const originalPiece = gameState.board[toRow][toCol];
+                        gameState.board[toRow][toCol] = piece;
+                        gameState.board[row][col] = '';
+                        
+                        // Verificar si el rey estaría en jaque después de este movimiento
+                        const wouldBeInCheck = isKingInCheck(pieceColor);
+                        
+                        // Deshacer el movimiento
+                        gameState.board[row][col] = piece;
+                        gameState.board[toRow][toCol] = originalPiece;
+                        
+                        // Solo agregar si no dejaría al rey en jaque
+                        if (!wouldBeInCheck) {
+                            validMoves.push([toRow, toCol]);
+                        }
+                    }
+                }
+            }
+            
+            return validMoves;
+        }
+        
+        function isSquareUnderAttack(row, col, defenderColor) {
+            const opponentPieces = defenderColor === 'white' ? Object.values(pieces.black) : Object.values(pieces.white);
+            
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const piece = gameState.board[r][c];
+                    if (piece && opponentPieces.includes(piece)) {
+                        if (canPieceAttackSquare(piece, r, c, row, col)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            
+            return false;
+        }
+        
+        function findKing(color) {
+            const kingPiece = color === 'white' ? pieces.white.king : pieces.black.king;
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    if (gameState.board[row][col] === kingPiece) {
+                        return [row, col];
+                    }
+                }
+            }
+            return null;
+        }
+        
+        function isKingInCheck(color) {
+            const kingPos = findKing(color);
+            if (!kingPos) return false;
+            
+            const [kingRow, kingCol] = kingPos;
+            const opponentColor = color === 'white' ? 'black' : 'white';
+            const opponentPieces = color === 'white' ? Object.values(pieces.black) : Object.values(pieces.white);
+            
+            // Verificar si alguna pieza enemiga puede atacar al rey
+            // Temporalmente removemos la restricción de no poder capturar reyes
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const piece = gameState.board[row][col];
+                    if (piece && opponentPieces.includes(piece)) {
+                        // Verificar si esta pieza puede atacar la posición del rey
+                        if (canPieceAttackSquare(piece, row, col, kingRow, kingCol)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            
+            return false;
+        }
+        
+        function canPieceAttackSquare(piece, fromRow, fromCol, toRow, toCol) {
+            // Esta función es similar a isValidMove pero sin la restricción de capturar reyes
+            if (toRow < 0 || toRow > 7 || toCol < 0 || toCol > 7) return false;
+            if (fromRow === toRow && fromCol === toCol) return false;
+            
+            const targetPiece = gameState.board[toRow][toCol];
+            
+            // No puede atacar piezas de su mismo color
+            if (targetPiece && arePiecesSameColor(piece, targetPiece)) return false;
+            
+            const rowDiff = toRow - fromRow;
+            const colDiff = toCol - fromCol;
+            const absRowDiff = Math.abs(rowDiff);
+            const absColDiff = Math.abs(colDiff);
+            
+            const whitePieces = pieces.white;
+            const blackPieces = pieces.black;
+            
+            // PEÓN - solo captura en diagonal
+            if (piece === whitePieces.pawn || piece === blackPieces.pawn) {
+                const direction = piece === whitePieces.pawn ? -1 : 1;
+                if (absColDiff === 1 && rowDiff === direction) {
+                    return true;
+                }
+                return false;
+            }
+            
+            // TORRE
+            if (piece === whitePieces.rook || piece === blackPieces.rook) {
+                if (rowDiff === 0 || colDiff === 0) {
+                    return isPathClear(fromRow, fromCol, toRow, toCol);
+                }
+                return false;
+            }
+            
+            // CABALLO
+            if (piece === whitePieces.knight || piece === blackPieces.knight) {
+                if ((absRowDiff === 2 && absColDiff === 1) || (absRowDiff === 1 && absColDiff === 2)) {
+                    return true;
+                }
+                return false;
+            }
+            
+            // ALFIL
+            if (piece === whitePieces.bishop || piece === blackPieces.bishop) {
+                if (absRowDiff === absColDiff && absRowDiff > 0) {
+                    return isPathClear(fromRow, fromCol, toRow, toCol);
+                }
+                return false;
+            }
+            
+            // REINA
+            if (piece === whitePieces.queen || piece === blackPieces.queen) {
+                if ((rowDiff === 0 || colDiff === 0 || absRowDiff === absColDiff) && (absRowDiff > 0 || absColDiff > 0)) {
+                    return isPathClear(fromRow, fromCol, toRow, toCol);
+                }
+                return false;
+            }
+            
+            // REY
+            if (piece === whitePieces.king || piece === blackPieces.king) {
+                if (absRowDiff <= 1 && absColDiff <= 1 && (absRowDiff > 0 || absColDiff > 0)) {
+                    return true;
+                }
+                return false;
+            }
+            
+            return false;
+        }
+        
+        function hasAnyValidMoves(color) {
+            const playerPieces = color === 'white' ? Object.values(pieces.white) : Object.values(pieces.black);
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const piece = gameState.board[row][col];
+                    if (piece && playerPieces.includes(piece)) {
+                        // Obtener todos los movimientos válidos para esta pieza
+                        const validMoves = getValidMovesForPiece(row, col);
+                        
+                        // Si esta pieza tiene al menos un movimiento válido, el jugador puede mover
+                        if (validMoves.length > 0) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            
+            return false;
+        }
+        
+        function checkGameStatus() {
+            const currentPlayerColor = gameState.currentTurn;
+            const isInCheck = isKingInCheck(currentPlayerColor);
+            const hasValidMoves = hasAnyValidMoves(currentPlayerColor);
+            
+            console.log('Checking game status:', {
+                currentPlayer: currentPlayerColor,
+                isInCheck: isInCheck,
+                hasValidMoves: hasValidMoves
+            });
+            
+            const colorName = currentPlayerColor === 'white' ? 'Blancas' : 'Negras';
+            
+            if (isInCheck) {
+                if (!hasValidMoves) {
+                    // Jaque mate
+                    console.log('CHECKMATE detected!');
+                    const winner = currentPlayerColor === 'white' ? 'Negras' : 'Blancas';
+                    showGameNotification(`⚠️ ¡JAQUE MATE a las ${colorName}! ⚠️`, 'check');
+                    
+                    // Después de 3 segundos, mostrar mensaje de fin de juego permanente
+                    setTimeout(() => {
+                        showGameOverNotification(winner);
+                    }, 3000);
+                    
+                    gameState.isCheckmate = true;
+                    gameState.gameActive = false;
+                    return 'checkmate';
+                } else {
+                    // Jaque
+                    console.log('CHECK detected');
+                    showGameNotification(`⚠️ ¡JAQUE a las ${colorName}! ⚠️`, 'check');
+                    return 'check';
+                }
+            } else if (!hasValidMoves) {
+                // Tablas (ahogado)
+                console.log('STALEMATE detected');
+                showGameNotification('🤝 ¡TABLAS! 🤝<br>Ahogado', 'check');
+                setTimeout(() => {
+                    showGameOverNotification('Empate');
+                }, 3000);
+                gameState.gameActive = false;
+                return 'stalemate';
+            }
+            
+            console.log('Game continues normally');
+            return 'normal';
+        }
+        
+        function showGameOverNotification(winner) {
+            gameState.isShowingNotification = true;
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'game-overlay';
+            overlay.id = 'gameOverOverlay';
+            
+            const notification = document.createElement('div');
+            notification.className = 'game-notification checkmate';
+            
+            if (winner === 'Empate') {
+                notification.innerHTML = `
+                    <div>🤝 ¡FIN DEL JUEGO! 🤝</div>
+                    <div style="font-size: 0.7em;">Tablas por Ahogado</div>
+                `;
+            } else {
+                notification.innerHTML = `
+                    <div>🏆 ¡FIN DEL JUEGO! 🏆</div>
+                    <div style="font-size: 0.7em;">¡Ganan las ${winner}!</div>
+                `;
+            }
+            
+            const restartButton = document.createElement('button');
+            restartButton.textContent = '🔄 Jugar de Nuevo';
+            restartButton.onclick = () => {
+                overlay.remove();
+                resetGame();
+            };
+            
+            notification.appendChild(restartButton);
+            overlay.appendChild(notification);
+            document.body.appendChild(overlay);
+        }
+        
+        function showGameNotification(message, type, duration = 3000) {
+            if (gameState.isShowingNotification && type !== 'checkmate') return;
+            
+            gameState.isShowingNotification = true;
+            
+            const overlay = document.createElement('div');
+            overlay.className = 'game-overlay';
+            overlay.id = 'gameOverlay';
+            
+            const notification = document.createElement('div');
+            notification.className = `game-notification ${type}`;
+            notification.innerHTML = message;
+            
+            overlay.appendChild(notification);
+            document.body.appendChild(overlay);
+            
+            setTimeout(() => {
+                overlay.remove();
+                gameState.isShowingNotification = false;
+            }, duration);
+        }
+        
+        function highlightValidMoves(row, col) {
+            const squares = document.querySelectorAll('.square');
+            const validMoves = getValidMovesForPiece(row, col);
+            
+            squares.forEach(square => {
+                const r = parseInt(square.dataset.row);
+                const c = parseInt(square.dataset.col);
+                
+                if (r === row && c === col) {
+                    square.classList.add('selected');
+                } else {
+                    // Verificar si esta casilla es un movimiento válido
+                    const isValid = validMoves.some(([vRow, vCol]) => vRow === r && vCol === c);
+                    if (isValid) {
+                        square.classList.add('valid-move');
+                    }
+                }
+            });
+        }
+        
+        async function makeMove(fromRow, fromCol, toRow, toCol) {
+            gameState.board[toRow][toCol] = gameState.board[fromRow][fromCol];
+            gameState.board[fromRow][fromCol] = '';
+            
+            gameState.currentTurn = gameState.currentTurn === 'white' ? 'black' : 'white';
+            
+            if (!gameState.soloMode) {
+                await saveGameState();
+            }
+            
+            renderBoard();
+            
+            // Verificar el estado del juego (jaque, jaque mate)
+            setTimeout(() => {
+                checkGameStatus();
+            }, 300);
+            
+            if (!gameState.isCheckmate) {
+                showStatus('¡Excelente movimiento! 🎉');
+            }
+            
+            // Si es modo solo y ahora es turno de las negras, la computadora juega
+            if (gameState.soloMode && gameState.currentTurn === 'black' && !gameState.isCheckmate) {
+                setTimeout(() => {
+                    makeComputerMove();
+                }, 1500);
+            }
+        }
+        
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turnIndicator');
+            const myTurn = (gameState.currentTurn === 'white' && gameState.playerColor === 'white') ||
+                          (gameState.currentTurn === 'black' && gameState.playerColor === 'black');
+            
+            if (myTurn) {
+                indicator.innerHTML = `🎮 ¡Es tu turno! (${gameState.currentTurn === 'white' ? 'Blancas' : 'Negras'})`;
+                indicator.style.background = 'linear-gradient(135deg, #55efc4 0%, #00b894 100%)';
+            } else {
+                indicator.innerHTML = `⏳ Turno de ${gameState.opponentName || 'tu oponente'} (${gameState.currentTurn === 'white' ? 'Blancas' : 'Negras'})`;
+                indicator.style.background = 'linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%)';
+            }
+        }
+        
+        function showStatus(message) {
+            const status = document.getElementById('statusMessage');
+            status.textContent = message;
+            status.classList.remove('hidden');
+            setTimeout(() => status.classList.add('hidden'), 3000);
+        }
+        
+        function startSoloGame() {
+            const playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                alert('¡Por favor escribe tu nombre! 😊');
+                return;
+            }
+            
+            gameState.playerName = playerName;
+            gameState.opponentName = 'Computadora 🤖';
+            gameState.playerColor = 'white';
+            gameState.board = initializeBoard();
+            gameState.currentTurn = 'white';
+            gameState.gameActive = true;
+            gameState.soloMode = true;
+            
+            document.getElementById('setupPanel').classList.add('hidden');
+            document.getElementById('gameInfo').classList.remove('hidden');
+            document.getElementById('chessboard').classList.remove('hidden');
+            document.getElementById('turnIndicator').classList.remove('hidden');
+            document.getElementById('gameControls').classList.remove('hidden');
+            
+            document.getElementById('gameStatus').innerHTML = `🤖 Jugando contra la Computadora`;
+            
+            renderBoard();
+            showStatus('¡Modo práctica activado! ¡Diviértete! 🎉');
+        }
+        
+        async function makeComputerMove() {
+            console.log('=== Computer turn starting ===');
+            console.log('Current board state:', JSON.stringify(gameState.board));
+            
+            // Buscar todas las piezas negras y sus movimientos válidos
+            const possibleMoves = [];
+            
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const piece = gameState.board[row][col];
+                    if (piece && Object.values(pieces.black).includes(piece)) {
+                        // Usar getValidMovesForPiece que ya valida correctamente todos los movimientos
+                        const validMoves = getValidMovesForPiece(row, col);
+                        console.log(`Piece ${piece} at [${row},${col}] has ${validMoves.length} valid moves`);
+                        validMoves.forEach(([toRow, toCol]) => {
+                            possibleMoves.push({
+                                fromRow: row,
+                                fromCol: col,
+                                toRow: toRow,
+                                toCol: toCol,
+                                piece: piece
+                            });
+                        });
+                    }
+                }
+            }
+            
+            if (possibleMoves.length === 0) {
+                console.log('Computer has no valid moves - GAME OVER');
+                showStatus('¡Ganaste! La computadora no puede mover 🎉');
+                gameState.gameActive = false;
+                gameState.isCheckmate = true;
+                setTimeout(() => {
+                    showGameOverNotification('Blancas');
+                }, 1000);
+                return;
+            }
+            
+            console.log(`Computer has ${possibleMoves.length} possible moves`);
+            
+            // Elegir un movimiento aleatorio válido
+            const randomMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+            
+            console.log('Computer selected move:', randomMove);
+            console.log(`Moving ${randomMove.piece} from [${randomMove.fromRow},${randomMove.fromCol}] to [${randomMove.toRow},${randomMove.toCol}]`);
+            console.log('Piece at destination before move:', gameState.board[randomMove.toRow][randomMove.toCol]);
+            
+            // Realizar el movimiento
+            const capturedPiece = gameState.board[randomMove.toRow][randomMove.toCol];
+            gameState.board[randomMove.toRow][randomMove.toCol] = gameState.board[randomMove.fromRow][randomMove.fromCol];
+            gameState.board[randomMove.fromRow][randomMove.fromCol] = '';
+            
+            if (capturedPiece) {
+                console.log(`Computer captured: ${capturedPiece}`);
+            }
+            
+            gameState.currentTurn = 'white';
+            
+            console.log('Board after computer move:', JSON.stringify(gameState.board));
+            console.log('=== Computer turn complete ===');
+            
+            renderBoard();
+            
+            // Verificar el estado del juego después del movimiento de la computadora
+            setTimeout(() => {
+                checkGameStatus();
+            }, 300);
+            
+            if (!gameState.isCheckmate) {
+                showStatus('La computadora ha movido 🤖');
+            }
+        }
+        
+        async function createGame() {
+            const playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                alert('¡Por favor escribe tu nombre! 😊');
+                return;
+            }
+            
+            const gameCode = 'CHESS-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+            gameState.gameCode = gameCode;
+            gameState.playerName = playerName;
+            gameState.playerColor = 'white';
+            gameState.board = initializeBoard();
+            gameState.currentTurn = 'white';
+            gameState.gameActive = false;
+            
+            try {
+                await window.storage.set(`chess:${gameCode}`, JSON.stringify({
+                    board: gameState.board,
+                    currentTurn: gameState.currentTurn,
+                    whitePlayer: playerName,
+                    blackPlayer: null,
+                    gameActive: false
+                }), true);
+                
+                document.getElementById('setupPanel').classList.add('hidden');
+                document.getElementById('gameInfo').classList.remove('hidden');
+                document.getElementById('chessboard').classList.remove('hidden');
+                document.getElementById('turnIndicator').classList.remove('hidden');
+                document.getElementById('gameControls').classList.remove('hidden');
+                
+                document.getElementById('gameStatus').innerHTML = `🎮 Esperando a que tu oponente se una...`;
+                document.getElementById('gameCodeDisplay').innerHTML = `Código: <strong>${gameCode}</strong>`;
+                document.getElementById('gameCodeDisplay').classList.remove('hidden');
+                
+                renderBoard();
+                startPolling();
+                showStatus('¡Partida creada! Comparte el código con tu oponente 🎉');
+            } catch (error) {
+                alert('Error al crear la partida. Por favor intenta de nuevo.');
+                console.error(error);
+            }
+        }
+        
+        function showJoinInput() {
+            document.getElementById('joinInput').classList.remove('hidden');
+            loadAvailableRooms();
+        }
+        
+        async function loadAvailableRooms() {
+            const roomListDiv = document.getElementById('roomList');
+            roomListDiv.innerHTML = '<div class="no-rooms">🔍 Buscando salas...</div>';
+            
+            try {
+                // Listar todas las partidas disponibles
+                const result = await window.storage.list('chess:', true);
+                
+                if (!result || !result.keys || result.keys.length === 0) {
+                    roomListDiv.innerHTML = '<div class="no-rooms">😔 No hay salas disponibles<br>Crea una nueva partida</div>';
+                    return;
+                }
+                
+                const availableRooms = [];
+                
+                // Verificar cada sala para ver si está disponible
+                for (const key of result.keys) {
+                    try {
+                        const gameData = await window.storage.get(key, true);
+                        if (gameData) {
+                            const data = JSON.parse(gameData.value);
+                            // Solo mostrar salas que no tienen jugador negro (están esperando)
+                            if (!data.blackPlayer && data.whitePlayer) {
+                                const gameCode = key.replace('chess:', '');
+                                availableRooms.push({
+                                    code: gameCode,
+                                    whitePlayer: data.whitePlayer
+                                });
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error loading room:', key, e);
+                    }
+                }
+                
+                if (availableRooms.length === 0) {
+                    roomListDiv.innerHTML = '<div class="no-rooms">😔 No hay salas disponibles<br>Crea una nueva partida</div>';
+                    return;
+                }
+                
+                // Mostrar las salas disponibles
+                roomListDiv.innerHTML = '';
+                availableRooms.forEach(room => {
+                    const roomItem = document.createElement('div');
+                    roomItem.className = 'room-item';
+                    roomItem.innerHTML = `
+                        <div class="room-info">
+                            <div class="room-code">🎮 ${room.code}</div>
+                            <div class="room-player">👤 Creada por: ${room.whitePlayer}</div>
+                        </div>
+                        <button class="room-join-btn" onclick="joinRoomByCode('${room.code}')">
+                            ▶️ Unirse
+                        </button>
+                    `;
+                    roomListDiv.appendChild(roomItem);
+                });
+                
+            } catch (error) {
+                console.error('Error loading rooms:', error);
+                roomListDiv.innerHTML = '<div class="no-rooms">❌ Error al cargar salas<br>Intenta de nuevo</div>';
+            }
+        }
+        
+        async function joinRoomByCode(code) {
+            document.getElementById('gameCode').value = code;
+            await joinGame();
+        }
+        
+        async function joinGame() {
+            const playerName = document.getElementById('playerName').value.trim();
+            let gameCode = document.getElementById('gameCode').value.trim().toUpperCase();
+            
+            if (!playerName) {
+                alert('¡Por favor escribe tu nombre! 😊');
+                return;
+            }
+            
+            if (!gameCode) {
+                alert('¡Por favor selecciona una sala o ingresa un código! 😊');
+                return;
+            }
+            
+            try {
+                const result = await window.storage.get(`chess:${gameCode}`, true);
+                if (!result) {
+                    alert('No se encontró una partida con ese código. Verifica que esté correcto.');
+                    return;
+                }
+                
+                const gameData = JSON.parse(result.value);
+                
+                if (gameData.blackPlayer) {
+                    alert('Esta partida ya está llena. Selecciona otra sala o crea una nueva partida.');
+                    return;
+                }
+                
+                gameState.gameCode = gameCode;
+                gameState.playerName = playerName;
+                gameState.playerColor = 'black';
+                gameState.opponentName = gameData.whitePlayer;
+                gameState.board = gameData.board;
+                gameState.currentTurn = gameData.currentTurn;
+                gameState.gameActive = true;
+                
+                gameData.blackPlayer = playerName;
+                gameData.gameActive = true;
+                
+                await window.storage.set(`chess:${gameCode}`, JSON.stringify(gameData), true);
+                
+                document.getElementById('setupPanel').classList.add('hidden');
+                document.getElementById('gameInfo').classList.remove('hidden');
+                document.getElementById('chessboard').classList.remove('hidden');
+                document.getElementById('turnIndicator').classList.remove('hidden');
+                document.getElementById('gameControls').classList.remove('hidden');
+                
+                document.getElementById('gameStatus').innerHTML = `🎮 Jugando contra ${gameData.whitePlayer}`;
+                
+                renderBoard();
+                startPolling();
+                showStatus('¡Te uniste a la partida! ¡Que comience el juego! 🎉');
+            } catch (error) {
+                alert('Error al unirse a la partida. Intenta de nuevo.');
+                console.error(error);
+            }
+        }
+        
+        async function saveGameState() {
+            if (!gameState.gameCode) return;
+            
+            try {
+                const result = await window.storage.get(`chess:${gameState.gameCode}`, true);
+                if (result) {
+                    const gameData = JSON.parse(result.value);
+                    gameData.board = gameState.board;
+                    gameData.currentTurn = gameState.currentTurn;
+                    
+                    await window.storage.set(`chess:${gameState.gameCode}`, JSON.stringify(gameData), true);
+                }
+            } catch (error) {
+                console.error('Error saving game state:', error);
+            }
+        }
+        
+        async function loadGameState() {
+            if (!gameState.gameCode) return;
+            
+            try {
+                const result = await window.storage.get(`chess:${gameState.gameCode}`, true);
+                if (result) {
+                    const gameData = JSON.parse(result.value);
+                    
+                    // Actualizar el tablero solo si hay cambios
+                    const boardChanged = JSON.stringify(gameState.board) !== JSON.stringify(gameData.board);
+                    const turnChanged = gameState.currentTurn !== gameData.currentTurn;
+                    
+                    if (boardChanged || turnChanged) {
+                        gameState.board = gameData.board;
+                        gameState.currentTurn = gameData.currentTurn;
+                        renderBoard();
+                        
+                        // Si cambió el turno y ahora es mi turno, mostrar notificación grande
+                        if (turnChanged) {
+                            const myTurn = (gameState.currentTurn === 'white' && gameState.playerColor === 'white') ||
+                                          (gameState.currentTurn === 'black' && gameState.playerColor === 'black');
+                            if (myTurn) {
+                                const colorName = gameState.currentTurn === 'white' ? 'Blancas' : 'Negras';
+                                showGameNotification(`🎮 ¡ES TU TURNO! 🎮<br><br>Mueven las ${colorName}`, 'check', 2000);
+                            }
+                        }
+                    }
+                    
+                    if (!gameState.gameActive && gameData.gameActive) {
+                        gameState.gameActive = true;
+                        if (gameState.playerColor === 'white') {
+                            gameState.opponentName = gameData.blackPlayer;
+                            document.getElementById('gameStatus').innerHTML = `🎮 Jugando contra ${gameData.blackPlayer}`;
+                            document.getElementById('gameCodeDisplay').classList.add('hidden');
+                        }
+                        showStatus('¡Tu oponente se ha unido! ¡A jugar! 🎉');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading game state:', error);
+            }
+        }
+        
+        function startPolling() {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+            }
+            pollTimer = setInterval(loadGameState, POLL_INTERVAL);
+        }
+        
+        function resetGame() {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+            }
+            
+            gameState = {
+                board: [],
+                currentTurn: 'white',
+                selectedSquare: null,
+                gameCode: null,
+                playerColor: null,
+                playerName: null,
+                opponentName: null,
+                gameActive: false,
+                soloMode: false,
+                isShowingNotification: false,
+                isCheckmate: false
+            };
+            
+            document.getElementById('setupPanel').classList.remove('hidden');
+            document.getElementById('gameInfo').classList.add('hidden');
+            document.getElementById('chessboard').classList.add('hidden');
+            document.getElementById('turnIndicator').classList.add('hidden');
+            document.getElementById('gameControls').classList.add('hidden');
+            document.getElementById('joinInput').classList.add('hidden');
+            document.getElementById('playerName').value = '';
+            document.getElementById('gameCode').value = '';
+        }
+    </script>
+</body>
+</html>
